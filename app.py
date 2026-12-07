@@ -1350,8 +1350,14 @@ class App(tk.Tk):
         menu.add_cascade(label="Файл", menu=file_menu)
         help_menu = tk.Menu(menu, tearoff=False)
         help_menu.add_command(label="Как пользоваться", command=self.show_help)
+        help_menu.add_separator()
+        help_menu.add_command(label="О программе", command=self.show_about)
         menu.add_cascade(label="Справка", menu=help_menu)
         self.config(menu=menu)
+
+
+
+
 
     def set_status(self, text):
         name = os.path.basename(self.db_path) if self.db_path else ""
@@ -1435,6 +1441,50 @@ class App(tk.Tk):
             "Закреплённые уроки (жёлтые) генератор не трогает.\n"
             "Все изменения сразу сохраняются в файл базы."
         ), parent=self)
+
+    def show_about(self):
+        win = tk.Toplevel(self)
+        win.title("О программе")
+        win.transient(self)
+        win.resizable(False, False)
+
+        body = ttk.Frame(win, padding=16)
+        body.pack(fill="both", expand=True)
+
+        img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "about.png")
+        if os.path.exists(img_path):
+            try:
+                win.about_image = tk.PhotoImage(file=img_path)
+                ttk.Label(body, image=win.about_image).pack(pady=(0, 12))
+            except tk.TclError:
+                pass
+
+        ttk.Label(
+            body,
+            text="Программа составления школьного расписания\n Версия 1.0",
+            wraplength=360,
+            justify="center",
+        ).pack(pady=(0, 14))
+
+        ttk.Button(body, text="Закрыть", command=win.destroy).pack()
+
+        # Вычисляем размеры обоих окон и ставим диалог по центру главного окна
+        self.update_idletasks()
+        win.update_idletasks()
+        w, h = win.winfo_reqwidth(), win.winfo_reqheight()
+        x = self.winfo_rootx() + (self.winfo_width() - w) // 2
+        y = self.winfo_rooty() + (self.winfo_height() - h) // 2
+        win.geometry(f"{w}x{h}+{max(0, x)}+{max(0, y)}")
+
+        try:
+            win.wait_visibility()
+            win.grab_set()
+        except tk.TclError:
+            pass
+
+
+
+
 
     def quit_app(self):
         if self.db is not None:
